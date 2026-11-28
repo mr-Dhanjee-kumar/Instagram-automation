@@ -1,0 +1,16 @@
+{
+  "original_url": "https://www.instagram.com/reel/LOCAL_TEST_ONLY/",
+  "caption": "Synthetic local test only \u2014 not for posting",
+  "original_duration_s": 4.0,
+  "trimmed_duration_s": 3.5,
+  "trimmed_file": "/home/user/workspace/instagram-automation/verification/ready/LOCAL_TEST_ONLY_trimmed.mp4",
+  "cover_file": "/home/user/workspace/instagram-automation/verification/ready/LOCAL_TEST_ONLY_cover.jpg",
+  "original_file": "/home/user/workspace/instagram-automation/verification/downloads/LOCAL_TEST_ONLY_original.mp4",
+  "target_duration_s": 3.5,
+  "cover_timestamp_s": 1.0,
+  "width": 1080,
+  "height": 1920,
+  "sha256": "9b279f938f936b6207545c04b2087a4b832203a815a93b7cd081cb0f895919df",
+  "cover_sha256": "3d088bce00ab3950238f70bfd5127113011c9a35a13fa2094aea1a292a678fc3",
+  "prepared_at": "2026-11-26T11:53:39.104153+00:00"
+}

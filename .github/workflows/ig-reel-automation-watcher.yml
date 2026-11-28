@@ -1,0 +1,49 @@
+name: ig-reel-automation-watcher
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ig-reel-automation-watcher
+  cancel-in-progress: false
+jobs:
+  watcher:
+    if: ${{ vars.WATCHER_ENABLED == 'true' }}
+    runs-on: [self-hosted, linux, ig-reels]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Prepare persistent private state and Python
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          command -v ffmpeg >/dev/null
+          command -v ffprobe >/dev/null
+          command -v instagram-cli >/dev/null
+          STATE="$HOME/.local/state/instagram-automation"
+          mkdir -p "$STATE"
+          python3 -m venv "$STATE/venv"
+          "$STATE/venv/bin/python" -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Poll, prepare, and handle explicit approval
+        env:
+          WATCHER_ENABLED: ${{ vars.WATCHER_ENABLED }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ALLOWED_CHAT_IDS: ${{ vars.TELEGRAM_ALLOWED_CHAT_IDS }}
+          TELEGRAM_ALLOWED_USER_IDS: ${{ vars.TELEGRAM_ALLOWED_USER_IDS }}
+          INSTAGRAM_CLI_CONTRACT_CONFIRMED: ${{ vars.INSTAGRAM_CLI_CONTRACT_CONFIRMED }}
+          IG_VERIFY_COMMAND_JSON: ${{ vars.IG_VERIFY_COMMAND_JSON }}
+          IG_LATEST_COMMAND_JSON: ${{ vars.IG_LATEST_COMMAND_JSON }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export REEL_DATA_DIR="$HOME/.local/state/instagram-automation"
+          "$REEL_DATA_DIR/venv/bin/python" watcher.py
