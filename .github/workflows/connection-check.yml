@@ -1,0 +1,28 @@
+name: read-only-connection-check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ig-reel-automation-watcher
+  cancel-in-progress: false
+jobs:
+  check:
+    if: ${{ github.ref == 'refs/heads/main' && vars.WATCHER_ENABLED != 'true' }}
+    runs-on: [self-hosted, linux, ig-reels]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        run: python3 -m venv venv && venv/bin/python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Verify configured services without publishing
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          IG_LATEST_COMMAND_JSON: ${{ vars.IG_LATEST_COMMAND_JSON }}
+          INSTAGRAM_CLI_CONTRACT_CONFIRMED: ${{ vars.INSTAGRAM_CLI_CONTRACT_CONFIRMED }}
+        run: venv/bin/python connection_check.py

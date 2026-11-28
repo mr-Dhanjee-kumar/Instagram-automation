@@ -148,6 +148,12 @@ The destination channel is checked against the configured channel identity befor
 
 For copyright and licensing, confirm you have the rights to publish both the video and its audio on both platforms. A trim or other edit does not grant rights or avoid copyright claims.
 
+## Read-only connection check
+
+Before enabling the publishing watcher, keep `WATCHER_ENABLED` unset or `false`. From the Actions tab, run **read-only-connection-check** on the `main` branch. It uses the self-hosted `ig-reels` runner and configured GitHub Secrets to check Telegram bot authentication, YouTube OAuth/channel matching, Instagram CLI availability, and the configured recent-posts adapter. It does not publish or upload media. The Instagram adapter must be a trusted, read-only recent-posts command.
+
+The workflow is skipped on other branches or while `WATCHER_ENABLED=true`. A successful connection check does not validate Instagram publishing or prove that a post would succeed; review the CLI contract and verifier before enabling publishing.
+
 ## Local processing commands
 
 These commands require the project files to be extracted and `bootstrap.sh` to have completed:
